@@ -1,5 +1,5 @@
 // kpipe アプリの殻（画面・アイコン）だけを控えておく。GitHub の API や結果ファイルは必ずネットワークへ。
-const CACHE = "kpipe-shell-v1";
+const CACHE = "kpipe-shell-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

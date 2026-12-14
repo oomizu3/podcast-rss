@@ -124,6 +124,30 @@ a{color:var(--navy)}
 .kv > div:nth-child(odd){color:var(--muted)}
 .kv > div{word-break:break-word}
 .hidden{display:none !important}
+/* ===== 広い画面（Chromebook・PC のブラウザ）。スマホ（幅900px未満）は上の指定のまま（2026-12-14） ===== */
+@media (min-width: 900px){
+  :root{--side:112px}
+  header.top{padding-left:calc(var(--side) + 24px)}
+  main{max-width:1480px;margin:0 0 0 var(--side);padding:18px 28px 40px}
+  nav.bottom{top:0;bottom:0;right:auto;width:var(--side);grid-template-columns:1fr;grid-auto-rows:min-content;
+    align-content:start;padding:64px 0 12px;border-top:0;border-right:1px solid var(--line)}
+  nav.bottom button{min-height:76px;font-size:15px}
+  nav.bottom button.on{box-shadow:inset 4px 0 0 var(--accent);background:var(--surface2)}
+  section.tab.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
+  section.tab.on > *{grid-column:1 / -1}
+  section.tab.on > .card,section.tab.on > details.card{grid-column:auto}
+  section.tab.on > div.card:has(textarea.script,textarea.part,textarea.body,textarea.brief,textarea.mid,.prev,.thumbs,.list,pre),
+  section.tab.on > details.card[open]{grid-column:1 / -1}
+  textarea.script,textarea.body{min-height:62vh}
+  pre{max-height:70vh}
+  .chks{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .prev img,.prev video,.thumbs img{max-width:960px}
+  .stack > button{width:auto;align-self:flex-start;min-width:320px}
+  #toast{left:calc(var(--side) + 24px);right:auto;bottom:24px;max-width:640px}
+}
+@media (min-width: 1600px){
+  section.tab.on{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -141,9 +165,20 @@ a{color:var(--navy)}
     <div class="seg" role="radiogroup" aria-label="種類">
       <label><input type="radio" name="wrKind" value="school" checked><span>スクール記事</span></label>
       <label><input type="radio" name="wrKind" value="blog"><span>ブログ記事</span></label>
+      <label><input type="radio" name="wrKind" value="senior"><span>シニア台本</span></label>
+    </div>
+    <div id="wrSeniorBox" class="hidden">
+      <label class="f" for="wrSeries">シリーズ</label>
+      <select id="wrSeries">
+        <option value="">自動</option><option>S1死後の世界</option><option>S2人生と生き方</option><option>S3物語朗読</option>
+        <option>S5神仏と行事</option><option>S7霊への問い</option><option>S8自分の死の準備</option><option>S9亡き人との関係</option>
+      </select>
+      <label class="f" for="wrTitle">動画タイトル案（任意）</label>
+      <input type="text" id="wrTitle">
+      <p class="note">シニア台本は概要と霊界観の正本から書き、senior/approved に読み待ちで置きます。PC の kpipe デスクトップのシニアタブで読んで OK を出してください。</p>
     </div>
     <label class="f" for="wrChars">字数の目安（本文）</label>
-    <input type="number" id="wrChars" inputmode="numeric" step="100" min="1000" max="6000">
+    <input type="number" id="wrChars" inputmode="numeric" step="100" min="1000" max="10800">
     <p class="note" id="wrCharsNote"></p>
     <label class="f" for="wrBrief">概要</label>
     <p class="note">主題・伝えたいこと・実際にあった体験や受けた質問の要旨を書いてください。<b>書いていない体験談は作りません。</b>相談の話を入れたいときは、ここにその要旨を書きます。</p>
@@ -971,11 +1006,18 @@ window.addEventListener("popstate", () => {
 });
 
 /* ============================================================ 書く */
+// 書くタブだけの種類（シニア台本は一覧・投稿の画面を持たないので KIND には入れない。2026-10-19）
+const WR_KIND = {
+  school: {label: "スクール記事", chars: 2500, range: "1,500〜3,000", min: 1000, max: 6000, dir: "school/jobs", mins: "5〜15分"},
+  blog:   {label: "ブログ記事",   chars: 3500, range: "2,500〜4,500", min: 1000, max: 6000, dir: "blog/jobs",   mins: "5〜15分"},
+  senior: {label: "シニア台本",   chars: 6000, range: "4,500〜10,800", min: 4500, max: 10800, dir: "senior/approved", mins: "10〜25分"},
+};
 function wrKind() { return document.querySelector('input[name="wrKind"]:checked').value; }
 function wrSyncChars(reset) {
   const k = wrKind();
-  if (reset || !$("wrChars").value) $("wrChars").value = KIND[k].chars;
-  $("wrCharsNote").textContent = `${KIND[k].label}の既定は ${KIND[k].chars.toLocaleString()} 字（目安の幅 ${KIND[k].range} 字）。`;
+  if (reset || !$("wrChars").value) $("wrChars").value = WR_KIND[k].chars;
+  $("wrCharsNote").textContent = `${WR_KIND[k].label}の既定は ${WR_KIND[k].chars.toLocaleString()} 字（目安の幅 ${WR_KIND[k].range} 字）。`;
+  $("wrSeniorBox").classList.toggle("hidden", k !== "senior");
 }
 document.querySelectorAll('input[name="wrKind"]').forEach(r => r.addEventListener("change", () => { store.set("wrKind", wrKind()); wrSyncChars(true); }));
 $("wrBrief").addEventListener("input", () => {
@@ -987,12 +1029,17 @@ $("wrGo").addEventListener("click", async () => {
   const brief = $("wrBrief").value.trim();
   if (brief.replace(/\s/g, "").length < 10) { alert("概要が短すぎます（10字以上）。主題・伝えたいこと・実際にあった体験や質問の要旨を書いてください。"); return; }
   const chars = parseInt($("wrChars").value, 10);
-  if ($("wrChars").value && (!chars || chars < 1000 || chars > 6000)) { alert("字数の目安は 1,000〜6,000 の数で入れてください。"); return; }
-  const argv = ["writer", "--kind", kind, "--brief-file", "{INPUT}"];
-  if (chars && chars !== KIND[kind].chars) argv.push("--chars", String(chars));
-  const e = await runRemote({label: `${KIND[kind].label}を書く`, argv, input: brief, after: "writer",
-    ctx: {kind, brief: brief.slice(0, 400), chars: chars || KIND[kind].chars},
-    confirm: `${KIND[kind].label}の原稿を書いてもらいます（目安 ${(chars || KIND[kind].chars).toLocaleString()} 字・5〜15分）。\n書いた原稿は ${KIND[kind].dir} に置かれ、投稿はしません。よろしいですか？`});
+  const W = WR_KIND[kind];
+  if ($("wrChars").value && (!chars || chars < W.min || chars > W.max)) { alert(`字数の目安は ${W.min.toLocaleString()}〜${W.max.toLocaleString()} の数で入れてください。`); return; }
+  const argv = ["writer", "--kind", kind, "--brief-file", "{INPUT}", "--from", "app"];
+  if (chars && chars !== W.chars) argv.push("--chars", String(chars));
+  if (kind === "senior") {
+    if ($("wrSeries").value) argv.push("--series", $("wrSeries").value);
+    if ($("wrTitle").value.trim()) argv.push("--title", $("wrTitle").value.trim());
+  }
+  const e = await runRemote({label: `${W.label}を書く`, argv, input: brief, after: "writer",
+    ctx: {kind, brief: brief.slice(0, 400), chars: chars || W.chars},
+    confirm: `${W.label}の原稿を書いてもらいます（目安 ${(chars || W.chars).toLocaleString()} 字・${W.mins}・Opus 5.5）。\n書いた原稿は ${W.dir} に置かれ、投稿はしません。よろしいですか？`});
   if (e && e.state === "sent") {
     store.set("wrLastBrief", brief);
     $("wrBrief").value = ""; store.del("wrDraft"); $("wrBriefCount").textContent = "";
@@ -1022,6 +1069,7 @@ function gateNg(js) {
 }
 function writerHtml(js, h) {
   if (!js || typeof js !== "object") return "";
+  if (js.kind === "senior") return seniorHtml(js);
   const kind = js.kind === "blog" ? "blog" : "school";
   const ng = gateNg(js);
   const bad = (Array.isArray(js.self_check) ? js.self_check : []).filter(x => x && x.ok === false);
@@ -1065,6 +1113,25 @@ function writerHtml(js, h) {
   if (js.job) html += `<button class="pri" data-open-kind="${kind}" data-open-job="${esc(js.job)}" style="width:100%;margin-top:8px">この原稿を開く</button>`;
   return html;
 }
+function seniorHtml(js) {
+  const g = (js.gate && js.gate.senior) || {};
+  let html = g.ok
+    ? `<div class="banner ok">点検は通りました。PC の kpipe デスクトップのシニアタブで No.${esc(js.number)} を読んで OK を出してください</div>`
+    : `<div class="banner ng">機械点検に通らず、台帳には載せていません（${esc(js.dir || "")}）</div>`;
+  html += `<h3>${esc(js.title || "（タイトルなし）")}</h3><div class="kv">
+    <div>種類</div><div>シニア台本</div>
+    <div>番号</div><div>No.${esc(js.number || "")}（${esc(js.series || "")}）</div>
+    <div>字数</div><div>${esc(Number(js.chars || 0).toLocaleString())} 字・約 ${esc(js.minutes)} 分・章 ${esc(js.chapters)}</div>
+    <div>見解</div><div>${esc(js.opinion_chars)} 字</div>
+    <div>正本の分野</div><div>${esc(asList(js.areas).join("、"))}</div>
+    <div>サムネ</div><div>${esc(asList(js.thumbnail).join(" ／ "))}</div>
+    <div>ショート一行目</div><div>${esc(js.short_hook || "")}</div></div>`;
+  if (!g.ok && g.ng && g.ng.length) html += `<label class="f">直すところ</label><ul class="checks">${g.ng.map(x => `<li><span class="err">×</span> ${esc(x)}</li>`).join("")}</ul>`;
+  if (js.notes) html += `<label class="f">書き手の申し送り（正本外の主張など）</label><div class="textview">${esc(js.notes)}</div>`;
+  if (js.head) html += `<label class="f">冒頭</label><div class="textview">${esc(js.head)}…</div>`;
+  if (js.cost) html += `<p class="note">費用：${esc(js.cost)}</p>`;
+  return html;
+}
 function renderWrite() {
   const list = writerEntries();
   const want = store.get("wrShow", "");
@@ -1078,7 +1145,7 @@ function renderWrite() {
       <button class="small" data-st="${esc(h.req)}" style="width:100%">状況の画面で見る</button>`;
   } else if (h.state === "error") {
     box.innerHTML = `<h3>${stateTag(h)} ${esc(h.label)}</h3><p class="err">${esc(h.error || "")}</p>`;
-  } else if (h.result && h.result.ok && h.jsonData) {
+  } else if (h.jsonData && ((h.result && h.result.ok) || h.jsonData.kind === "senior")) {
     box.innerHTML = writerHtml(h.jsonData, h);
   } else {
     box.innerHTML = `<h3>${stateTag(h)} ${esc(h.label)}</h3><p class="err">${esc((h.result && h.result.message) || "書けませんでした")}</p>
@@ -1748,7 +1815,7 @@ $("setCacheClear").addEventListener("click", () => { cacheClear(); listMeta.scho
 function init() {
   applyFs();
   const k = store.get("wrKind", "school");
-  const r = document.querySelector(`input[name="wrKind"][value="${k === "blog" ? "blog" : "school"}"]`);
+  const r = document.querySelector(`input[name="wrKind"][value="${WR_KIND[k] ? k : "school"}"]`);
   if (r) r.checked = true;
   wrSyncChars(true);
   $("wrBrief").value = store.get("wrDraft", "");

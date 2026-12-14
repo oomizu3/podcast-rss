@@ -1,5 +1,5 @@
 // 記事投稿アプリの殻（画面・アイコン）だけを控えておく。GitHub の API や原稿・結果ファイルは必ずネットワークへ。
-const CACHE = "schoolpost-shell-v1";
+const CACHE = "schoolpost-shell-v3";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

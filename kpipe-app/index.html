@@ -106,6 +106,30 @@ a{color:var(--navy)}
 .kv{display:grid;grid-template-columns:6.5em 1fr;gap:2px 8px;font-size:15px}
 .kv div:nth-child(odd){color:var(--muted)}
 .hidden{display:none !important}
+/* ===== 広い画面（Chromebook・PC のブラウザ）。スマホ（幅900px未満）は上の指定のまま（2026-12-14） ===== */
+@media (min-width: 900px){
+  :root{--side:112px}
+  header.top{padding-left:calc(var(--side) + 24px)}
+  main{max-width:1480px;margin:0 0 0 var(--side);padding:18px 28px 40px}
+  nav.bottom{top:0;bottom:0;right:auto;width:var(--side);grid-template-columns:1fr;grid-auto-rows:min-content;
+    align-content:start;padding:64px 0 12px;border-top:0;border-right:1px solid var(--line)}
+  nav.bottom button{min-height:76px;font-size:15px}
+  nav.bottom button.on{box-shadow:inset 4px 0 0 var(--accent);background:var(--surface2)}
+  section.tab.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
+  section.tab.on > *{grid-column:1 / -1}
+  section.tab.on > .card,section.tab.on > details.card{grid-column:auto}
+  section.tab.on > div.card:has(textarea.script,textarea.part,textarea.body,textarea.brief,textarea.mid,.prev,.thumbs,.list,pre),
+  section.tab.on > details.card[open]{grid-column:1 / -1}
+  textarea.script,textarea.body{min-height:62vh}
+  pre{max-height:70vh}
+  .chks{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .prev img,.prev video,.thumbs img{max-width:960px}
+  .stack > button{width:auto;align-self:flex-start;min-width:320px}
+  #toast{left:calc(var(--side) + 24px);right:auto;bottom:24px;max-width:640px}
+}
+@media (min-width: 1600px){
+  section.tab.on{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
