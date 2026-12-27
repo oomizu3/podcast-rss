@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T00:35:02+00:00",
- "count": 73,
+ "updated": "2026-12-27T04:05:05+00:00",
+ "count": 77,
  "prices": {
   "B0HWZCLRF2": {
    "amount": 1914,
@@ -295,6 +295,22 @@
   "B0HTKF79X2": {
    "amount": 1192,
    "display": "￥1,192"
+  },
+  "B0HXXY98KT": {
+   "amount": 1650,
+   "display": "￥1,650"
+  },
+  "B0HVRGCDY3": {
+   "amount": 780,
+   "display": "￥780"
+  },
+  "B0HXXRMNQY": {
+   "amount": 2706,
+   "display": "￥2,706"
+  },
+  "B0HXXSSBW6": {
+   "amount": 990,
+   "display": "￥990"
   }
  }
 }
