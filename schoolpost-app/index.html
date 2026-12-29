@@ -499,7 +499,7 @@ const WORKFLOW = "kpipe-remote.yml";
 // kpipe/remote.py の許可リストと同じ（schoolpost の note・DMM はクラウドから使えない）
 const SCHOOLPOST_OK = ["list", "build", "check", "post", "eyecatch", "blog-url", "x-post", "x-reply", "delete-drafts"];
 const KIND = {
-  school: {dir: "school/jobs", p: "sc", label: "スクール記事", media: ["wp", "note", "dmm"], chars: 2500, range: "1,500〜3,000"},
+  school: {dir: "school/jobs", p: "sc", label: "スクール記事", media: ["wp", "note", "dmm"], chars: 2000, range: "1,500〜2,500"},
   blog:   {dir: "blog/jobs",   p: "bl", label: "ブログ記事",   media: ["blogger"],          chars: 3500, range: "2,500〜4,500"},
 };
 const MEDIA_LABEL = {wp: "WordPress", note: "note", dmm: "DMM ラウンジ", blogger: "Blogger", x: "X 本文", x_reply: "X リンク返信"};
@@ -1008,7 +1008,7 @@ window.addEventListener("popstate", () => {
 /* ============================================================ 書く */
 // 書くタブだけの種類（シニア台本は一覧・投稿の画面を持たないので KIND には入れない。2026-10-19）
 const WR_KIND = {
-  school: {label: "スクール記事", chars: 2500, range: "1,500〜3,000", min: 1000, max: 6000, dir: "school/jobs", mins: "5〜15分"},
+  school: {label: "スクール記事", chars: 2000, range: "1,500〜2,500", min: 1000, max: 6000, dir: "school/jobs", mins: "5〜15分"},
   blog:   {label: "ブログ記事",   chars: 3500, range: "2,500〜4,500", min: 1000, max: 6000, dir: "blog/jobs",   mins: "5〜15分"},
   senior: {label: "シニア台本",   chars: 6000, range: "4,500〜10,800", min: 4500, max: 10800, dir: "senior/approved", mins: "10〜25分"},
 };
